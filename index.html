@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Talk Card Game - 200 Câu Hỏi Dành Cho Hai Đứa</title>
+<style>
+  :root {
+    --bg-grad-1: #fff0f5;
+    --bg-grad-2: #f3e8ff;
+    --bg-grad-3: #e0f2fe;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --primary: #ff6b9d;
+    --primary-hover: #ff4785;
+    --secondary: #a855f7;
+    --text-main: #3b2838;
+    --text-muted: #7e657a;
+    --pill-bg: #fff5f8;
+    --shadow-soft: 0 20px 45px rgba(255, 107, 157, 0.18), 0 8px 20px rgba(168, 85, 247, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Cute floating background blobs & hearts */
+  .bg-deco {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(45px);
+    opacity: 0.55;
+    animation: floatBlob 14s ease-in-out infinite alternate;
+  }
+
+  .blob-1 {
+    width: 280px;
+    height: 280px;
+    background: #ffc2d1;
+    top: -60px;
+    left: -60px;
+  }
+
+  .blob-2 {
+    width: 320px;
+    height: 320px;
+    background: #ddd6fe;
+    bottom: -80px;
+    right: -60px;
+    animation-delay: -5s;
+  }
+
+  .blob-3 {
+    width: 200px;
+    height: 200px;
+    background: #bae6fd;
+    top: 45%;
+    left: 70%;
+    animation-delay: -9s;
+  }
+
+  @keyframes floatBlob {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(25px, -25px) scale(1.08); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .badge-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid #ffd6e5;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary);
+    box-shadow: 0 4px 12px rgba(255, 107, 157, 0.12);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #ec4899, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  /* Category Filter Pills */
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .cat-btn {
+    border: 1.5px solid rgba(255, 182, 206, 0.7);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--text-main);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    backdrop-filter: blur(6px);
+  }
+
+  .cat-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  .cat-btn.active {
+    background: linear-gradient(135deg, #ff6b9d, #c084fc);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 16px rgba(255, 107, 157, 0.3);
+  }
+
+  /* Main Question Card */
+  .card-wrapper {
+    width: 100%;
+    perspective: 1000px;
+    margin: 6px 0;
+  }
+
+  .question-card {
+    background: var(--card-bg);
+    border: 2px solid #ffffff;
+    border-radius: 28px;
+    padding: 28px 26px 24px;
+    min-height: 290px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(12px);
+    position: relative;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  }
+
+  .question-card.pop {
+    transform: scale(0.95) rotate(-1deg);
+    opacity: 0.75;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff0f6;
+    color: #db2777;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1px solid #fbcfe8;
+  }
+
+  .q-number {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #a855f7;
+    background: #f3e8ff;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 8px;
+  }
+
+  .question-text {
+    font-size: clamp(1.25rem, 3.2vw, 1.62rem);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text-main);
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1.5px dashed #f3d1e0;
+    padding-top: 14px;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+  }
+
+  .card-tools {
+    display: flex;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: #fff5f8;
+    border: 1px solid #ffd6e5;
+    color: var(--text-main);
+    border-radius: 12px;
+    padding: 6px 11px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+  }
+
+  .icon-btn:hover {
+    background: #ffe4ef;
+    transform: translateY(-1px);
+  }
+
+  .icon-btn.fav-active {
+    background: #ffe4e6;
+    border-color: #fb7185;
+    color: #e11d48;
+  }
+
+  /* Main Action Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .btn-main {
+    background: linear-gradient(135deg, #ff6b9d 0%, #ec4899 50%, #a855f7 100%);
+    color: white;
+    border: none;
+    padding: 15px 32px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(236, 72, 153, 0.35);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-main:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 14px 30px rgba(236, 72, 153, 0.45);
+  }
+
+  .btn-main:active {
+    transform: scale(0.97);
+  }
+
+  .btn-sub {
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--text-main);
+    border: 1.5px solid #f5d0fe;
+    padding: 14px 20px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-sub:hover {
+    background: #fff;
+    border-color: #c084fc;
+    transform: translateY(-2px);
+  }
+
+  /* Progress & Options */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.65);
+    padding: 8px 18px;
+    border-radius: 999px;
+  }
+
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+  }
+
+  .toggle-label input {
+    accent-color: #ec4899;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  /* Favorites Drawer */
+  .fav-panel {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 22px;
+    padding: 18px 20px;
+    border: 1.5px solid #ffd6e5;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+    display: none;
+  }
+
+  .fav-panel.open {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .fav-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-weight: 700;
+    color: #db2777;
+  }
+
+  .fav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .fav-item {
+    background: #fff7fa;
+    border: 1px solid #ffe4ef;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 0.88rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .fav-remove {
+    background: none;
+    border: none;
+    color: #f43f5e;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 2px 6px;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #3b2838;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 99;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* Floating heart particle */
+  .heart-particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.2rem;
+    z-index: 50;
+    animation: flyUp 1.1s ease-out forwards;
+  }
+
+  @keyframes flyUp {
+    0% { transform: translateY(0) scale(0.7); opacity: 1; }
+    100% { transform: translateY(-95px) scale(1.3) rotate(15deg); opacity: 0; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-deco">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="container">
+  <header>
+    <div class="badge-top">✨ Couple Deep Talk • 200 Câu Hỏi</div>
+    <h1>Trò Chuyện Sâu Cùng Người Thương</h1>
+    <p class="subtitle">Chọn một chủ đề hoặc bốc ngẫu nhiên một thẻ bài để hiểu nhau hơn nhé ♡</p>
+  </header>
+
+  <div class="categories" id="categoryBar"></div>
+
+  <div class="card-wrapper">
+    <div class="question-card" id="questionCard">
+      <div class="card-header">
+        <span class="cat-tag" id="cardCategory">🌸 Tất cả chủ đề</span>
+        <span class="q-number" id="cardNumber">#001 / 200</span>
+      </div>
+
+      <div class="card-body">
+        <div class="question-text" id="questionText">
+          Bấm nút "Rút Thẻ Ngẫu Nhiên" bên dưới để bắt đầu buổi tối tâm sự nhé! ✨
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span id="seenCounter">Đã khám phá: 0 / 200 câu</span>
+        <div class="card-tools">
+          <button class="icon-btn" id="favBtn" title="Lưu câu hỏi yêu thích">🤍 Lưu</button>
+          <button class="icon-btn" id="copyBtn" title="Sao chép câu hỏi">📋 Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-sub" id="prevBtn" title="Quay lại câu trước">⬅️ Câu trước</button>
+    <button class="btn-main" id="randomBtn">🎲 Rút Thẻ Ngẫu Nhiên</button>
+    <button class="btn-sub" id="toggleFavPanelBtn">💖 Đã lưu (<span id="favCount">0</span>)</button>
+  </div>
+
+  <div class="status-bar">
+    <label class="toggle-label">
+      <input type="checkbox" id="noRepeatToggle" checked>
+      Không lặp lại câu đã hỏi
+    </label>
+    <span>•</span>
+    <button class="icon-btn" id="resetBtn" style="padding: 4px 10px;">🔄 Làm mới lượt chơi</button>
+  </div>
+
+  <div class="fav-panel" id="favPanel">
+    <div class="fav-header">
+      <span>💖 Danh sách câu hỏi đã lưu</span>
+      <button class="icon-btn" id="closeFavBtn" style="padding: 3px 9px;">Đóng</button>
+    </div>
+    <ul class="fav-list" id="favList"></ul>
+  </div>
+</div>
+
+<div class="toast" id="toast">Đã sao chép câu hỏi!</div>
+
+<script>
+  const QUESTIONS = [{"c": "Nội tâm & Quá khứ", "q": "Ký ức tuổi thơ nào khiến bạn nhớ mãi không quên?", "id": 1}, {"c": "Nội tâm & Quá khứ", "q": "Bạn đã học được bài học trưởng thành nào khó khăn nhất?", "id": 2}, {"c": "Nội tâm & Quá khứ", "q": "Điều gì trong quá khứ khiến bạn tự hào nhất?", "id": 3}, {"c": "Nội tâm & Quá khứ", "q": "Có khoảnh khắc nào bạn từng cảm thấy mình đang sống theo kỳ vọng của người khác?", "id": 4}, {"c": "Nội tâm & Quá khứ", "q": "Nỗi sợ lớn nhất của bạn hiện tại là gì?", "id": 5}, {"c": "Nội tâm & Quá khứ", "q": "Điều gì thường xuyên mang lại niềm vui cho bạn khi mệt mỏi?", "id": 6}, {"c": "Nội tâm & Quá khứ", "q": "Lần gần nhất bạn khóc là vì chuyện gì?", "id": 7}, {"c": "Nội tâm & Quá khứ", "q": "Bạn nghĩ giá trị cốt lõi tạo nên con người bạn đến từ đâu?", "id": 8}, {"c": "Nội tâm & Quá khứ", "q": "Có thói quen hoặc niềm tin nào từ gia đình mà bạn vẫn giữ đến bây giờ?", "id": 9}, {"c": "Nội tâm & Quá khứ", "q": "Điều gì bạn hy vọng mình sẽ không bao giờ đánh mất ở bản thân?", "id": 10}, {"c": "Nội tâm & Quá khứ", "q": "Sai lầm nào dạy cho bạn nhiều điều nhất?", "id": 11}, {"c": "Nội tâm & Quá khứ", "q": "Nếu được quay lại một ngày trong quá khứ, bạn sẽ chọn ngày nào?", "id": 12}, {"c": "Nội tâm & Quá khứ", "q": "Bạn có từng cảm thấy cô đơn ngay cả khi ở giữa đám đông không?", "id": 13}, {"c": "Nội tâm & Quá khứ", "q": "Điều gì khiến bạn dễ mất kiên nhẫn nhất?", "id": 14}, {"c": "Nội tâm & Quá khứ", "q": "Khi áp lực dồn dập, phản ứng tự nhiên đầu tiên của bạn là gì?", "id": 15}, {"c": "Nội tâm & Quá khứ", "q": "Bạn thường tự xoa dịu bản thân thế nào khi thất bại?", "id": 16}, {"c": "Nội tâm & Quá khứ", "q": "Có chuyện gì bạn chưa từng kể với ai, nhưng giờ muốn chia sẻ không?", "id": 17}, {"c": "Nội tâm & Quá khứ", "q": "Bạn định nghĩa 'thành công' của riêng mình như thế nào?", "id": 18}, {"c": "Nội tâm & Quá khứ", "q": "Điều gì khiến bạn cảm thấy biết ơn nhất trong cuộc sống hiện tại?", "id": 19}, {"c": "Nội tâm & Quá khứ", "q": "Nếu có thể thay đổi một tính cách của bản thân, bạn sẽ chọn gì?", "id": 20}, {"c": "Nội tâm & Quá khứ", "q": "Bước ngoặt nào đã làm thay đổi hướng đi cuộc đời bạn?", "id": 21}, {"c": "Nội tâm & Quá khứ", "q": "Bạn cảm thấy tự tin nhất khi làm điều gì?", "id": 22}, {"c": "Nội tâm & Quá khứ", "q": "Điều gì dễ làm bạn chạnh lòng nhất?", "id": 23}, {"c": "Nội tâm & Quá khứ", "q": "Lời khuyên hay nhất bạn từng nhận được là gì?", "id": 24}, {"c": "Nội tâm & Quá khứ", "q": "Bạn muốn được người khác nhớ đến với điều gì nhất?", "id": 25}, {"c": "Cách yêu & Cảm xúc", "q": "Khi ở cạnh mình, khoảnh khắc nào khiến bạn thấy được thấu hiểu nhất?", "id": 26}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn cảm thấy được yêu thương rõ nhất qua cách nào: lời nói, hành động, sự hiện diện hay cái ôm?", "id": 27}, {"c": "Cách yêu & Cảm xúc", "q": "Nỗi sợ lớn nhất của bạn trong tình yêu là gì?", "id": 28}, {"c": "Cách yêu & Cảm xúc", "q": "Có kỳ vọng nào bạn giữ trong lòng nhưng ngại nói ra không?", "id": 29}, {"c": "Cách yêu & Cảm xúc", "q": "Điều nhỏ nhặt nào mình làm khiến bạn mỉm cười cả ngày?", "id": 30}, {"c": "Cách yêu & Cảm xúc", "q": "Từ lúc yêu nhau đến giờ, điều gì ở mình làm bạn bất ngờ nhất?", "id": 31}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn nghĩ tình yêu lý tưởng cần cân bằng giữa sự gắn kết và không gian riêng thế nào?", "id": 32}, {"c": "Cách yêu & Cảm xúc", "q": "Khi nào bạn cảm thấy tình cảm của chúng ta sâu sắc nhất?", "id": 33}, {"c": "Cách yêu & Cảm xúc", "q": "Có lúc nào bạn thấy thiếu an toàn trong mối quan hệ này không?", "id": 34}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn thích được quan tâm thế nào khi đang ốm hoặc mệt mỏi?", "id": 35}, {"c": "Cách yêu & Cảm xúc", "q": "Điều gì ở một người yêu khiến bạn trân trọng nhất?", "id": 36}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn nghĩ chúng ta có điểm gì giống nhau và khác nhau nhất?", "id": 37}, {"c": "Cách yêu & Cảm xúc", "q": "Khi mình im lặng, bạn thường suy đoán điều gì?", "id": 38}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn muốn chúng ta duy trì thói quen nào để giữ lửa tình yêu?", "id": 39}, {"c": "Cách yêu & Cảm xúc", "q": "Kỷ niệm hẹn hò nào với mình khiến bạn nhớ nhất?", "id": 40}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn có thấy mình thay đổi tích cực hơn từ khi yêu mình không?", "id": 41}, {"c": "Cách yêu & Cảm xúc", "q": "Điều gì khiến bạn cảm thấy được trân trọng trong mối quan hệ này?", "id": 42}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn thích nhận lời khen về ngoại hình, tính cách hay nỗ lực hơn?", "id": 43}, {"c": "Cách yêu & Cảm xúc", "q": "Có điều gì bạn từng hiểu lầm về mình lúc mới quen không?", "id": 44}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn nghĩ điều gì dễ làm tình yêu phai nhạt theo thời gian nhất?", "id": 45}, {"c": "Cách yêu & Cảm xúc", "q": "Khi mình bận rộn, điều gì giúp bạn cảm thấy yên tâm hơn?", "id": 46}, {"c": "Cách yêu & Cảm xúc", "q": "Bạn muốn mình là chỗ dựa hay người đồng hành khi bạn gặp sóng gió?", "id": 47}, {"c": "Cách yêu & Cảm xúc", "q": "Khoảnh khắc nào bạn nghĩ: 'Mình thật may mắn vì có người này'?", "id": 48}, {"c": "Cách yêu & Cảm xúc", "q": "Nếu phải mô tả tình yêu của chúng ta bằng một từ hoặc một câu, bạn sẽ nói gì?", "id": 49}, {"c": "Cách yêu & Cảm xúc", "q": "Có điều gì bạn muốn mình làm nhiều hơn hoặc ít hơn cho bạn không?", "id": 50}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi tranh cãi, điều đầu tiên bạn cần mình làm để không thấy bị tổn thương hay bị bỏ rơi là gì?", "id": 51}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi có mâu thuẫn, bạn muốn nói chuyện ngay hay cần thời gian lắng xuống trước?", "id": 52}, {"c": "Mâu thuẫn & Ranh giới", "q": "Ranh giới nào trong tình yêu khiến bạn thấy an toàn và ranh giới nào khiến bạn thấy khó chịu?", "id": 53}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi giận nhau, điều gì dễ làm bạn nguôi giận nhất?", "id": 54}, {"c": "Mâu thuẫn & Ranh giới", "q": "Có chủ đề nhạy cảm nào bạn mong chúng ta luôn tôn trọng khi nhắc tới?", "id": 55}, {"c": "Mâu thuẫn & Ranh giới", "q": "Bạn thường dùng cách nào để xin lỗi khi nhận ra mình sai?", "id": 56}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi mình góp ý cho bạn, cách nói nào giúp bạn dễ tiếp nhận nhất?", "id": 57}, {"c": "Mâu thuẫn & Ranh giới", "q": "Bạn nghĩ làm sao để tranh luận mà không làm tổn thương nhau?", "id": 58}, {"c": "Mâu thuẫn & Ranh giới", "q": "Có thói quen nào của mình khiến bạn thấy khó chịu nhưng chưa nói thẳng không?", "id": 59}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi buồn vì chuyện của mình, bạn thường nói ra hay giữ im lặng?", "id": 60}, {"c": "Mâu thuẫn & Ranh giới", "q": "Bạn có dễ tha thứ không, hay cần thời gian dài để chữa lành?", "id": 61}, {"c": "Mâu thuẫn & Ranh giới", "q": "Điều gì là 'giới hạn đỏ' mà bạn không thể chấp nhận trong một mối quan hệ?", "id": 62}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi hai người bất đồng quan điểm lớn, ta nên giải quyết thế nào?", "id": 63}, {"c": "Mâu thuẫn & Ranh giới", "q": "Bạn nghĩ sự trung thực trong tình yêu nên đi kèm với sự khéo léo ra sao?", "id": 64}, {"c": "Mâu thuẫn & Ranh giới", "q": "Có khi nào bạn nhẫn nhịn quá nhiều rồi mới bùng nổ không?", "id": 65}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi thấy mình căng thẳng, bạn thường làm gì để giúp mình dịu lại?", "id": 66}, {"c": "Mâu thuẫn & Ranh giới", "q": "Bạn có ngại nói 'em/anh sai rồi' khi thực sự sai không?", "id": 67}, {"c": "Mâu thuẫn & Ranh giới", "q": "Điều gì khiến bạn cảm thấy bị coi thường trong một cuộc trò chuyện?", "id": 68}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi có hiểu lầm, bạn ưu tiên làm rõ đúng sai hay hàn gắn cảm xúc trước?", "id": 69}, {"c": "Mâu thuẫn & Ranh giới", "q": "Làm sao để mình biết lúc nào bạn đang cần không gian một mình?", "id": 70}, {"c": "Mâu thuẫn & Ranh giới", "q": "Bạn nghĩ những vết thương cũ từ quá khứ ảnh hưởng thế nào đến cách bạn phản ứng hiện tại?", "id": 71}, {"c": "Mâu thuẫn & Ranh giới", "q": "Khi mình vô tình làm bạn buồn, điều gì giúp bạn cảm thấy được vỗ về?", "id": 72}, {"c": "Mâu thuẫn & Ranh giới", "q": "Bạn có sợ những cuộc trò chuyện thẳng thắn không?", "id": 73}, {"c": "Mâu thuẫn & Ranh giới", "q": "Theo bạn, 'lắng nghe thật sự' khác gì với việc chỉ nghe cho có?", "id": 74}, {"c": "Mâu thuẫn & Ranh giới", "q": "Nếu có một chuyện khiến bạn lăn tăn suốt thời gian qua, đó là gì?", "id": 75}, {"c": "Tương lai & Cuộc sống", "q": "Bạn tưởng tượng cuộc sống của mình 5 năm hoặc 10 năm nữa sẽ thế nào?", "id": 76}, {"c": "Tương lai & Cuộc sống", "q": "Bạn muốn sống ở đâu trong tương lai: thành phố lớn, vùng ven hay nơi khác?", "id": 77}, {"c": "Tương lai & Cuộc sống", "q": "Nếu có thể chọn nơi để sống lâu dài cùng nhau, bạn thích không gian sống ra sao?", "id": 78}, {"c": "Tương lai & Cuộc sống", "q": "Bạn ưu tiên sự nghiệp, gia đình hay trải nghiệm cuộc sống ở giai đoạn này?", "id": 79}, {"c": "Tương lai & Cuộc sống", "q": "Khi nghĩ về việc sống chung, điều gì khiến bạn háo hức nhất?", "id": 80}, {"c": "Tương lai & Cuộc sống", "q": "Khi nghĩ về việc sống chung, điều gì khiến bạn lo lắng nhất?", "id": 81}, {"c": "Tương lai & Cuộc sống", "q": "Bạn phân chia việc nhà và trách nhiệm gia đình theo quan điểm nào?", "id": 82}, {"c": "Tương lai & Cuộc sống", "q": "Quan điểm của bạn về hôn nhân và con cái hiện tại ra sao?", "id": 83}, {"c": "Tương lai & Cuộc sống", "q": "Nếu phải chuyển đến một thành phố hoặc đất nước mới vì công việc, bạn sẽ quyết định thế nào?", "id": 84}, {"c": "Tương lai & Cuộc sống", "q": "Bạn mơ ước làm công việc gì nếu không lo áp lực thu nhập?", "id": 85}, {"c": "Tương lai & Cuộc sống", "q": "Điều gì giúp bạn giữ động lực trong công việc khi gặp giai đoạn chững lại?", "id": 86}, {"c": "Tương lai & Cuộc sống", "q": "Bạn muốn nhịp sống của hai đứa mình sau này sẽ chậm rãi hay năng động?", "id": 87}, {"c": "Tương lai & Cuộc sống", "q": "Ngày nghỉ lý tưởng của bạn khi ở cùng nhau sẽ diễn ra thế nào?", "id": 88}, {"c": "Tương lai & Cuộc sống", "q": "Bạn có muốn đi du lịch cùng nhau ở những nơi chưa từng đến không?", "id": 89}, {"c": "Tương lai & Cuộc sống", "q": "Khi về già, bạn hình dung hai đứa mình sẽ như thế nào?", "id": 90}, {"c": "Tương lai & Cuộc sống", "q": "Bạn nghĩ điều gì quan trọng nhất để giữ một gia đình êm ấm?", "id": 91}, {"c": "Tương lai & Cuộc sống", "q": "Nếu một người gặp khó khăn lớn về sự nghiệp, người kia nên đồng hành ra sao?", "id": 92}, {"c": "Tương lai & Cuộc sống", "q": "Bạn có dự định học thêm kỹ năng hoặc thay đổi hướng đi nào trong năm tới không?", "id": 93}, {"c": "Tương lai & Cuộc sống", "q": "Bạn thích tổ chức lễ kỷ niệm, sinh nhật theo kiểu ấm cúng riêng tư hay náo nhiệt?", "id": 94}, {"c": "Tương lai & Cuộc sống", "q": "Điều gì bạn mong chúng ta sẽ cùng trải nghiệm ít nhất một lần trong đời?", "id": 95}, {"c": "Tương lai & Cuộc sống", "q": "Bạn cảm thấy thế nào về những thay đổi bất ngờ trong cuộc sống?", "id": 96}, {"c": "Tương lai & Cuộc sống", "q": "Khi có quyết định lớn ảnh hưởng đến cả hai, bạn muốn bàn bạc thế nào?", "id": 97}, {"c": "Tương lai & Cuộc sống", "q": "Bạn nghĩ sự cân bằng giữa công việc và đời sống cá nhân của mình đang ở mức nào?", "id": 98}, {"c": "Tương lai & Cuộc sống", "q": "Nếu có thể thực hiện một kế hoạch chung ngay tháng sau, bạn muốn làm gì?", "id": 99}, {"c": "Tương lai & Cuộc sống", "q": "Điều gì khiến bạn thấy vững tâm nhất khi nhìn về tương lai?", "id": 100}, {"c": "Tiền bạc & Gia đình", "q": "Tiền bạc đóng vai trò thế nào trong quan điểm sống và tình yêu của bạn?", "id": 101}, {"c": "Tiền bạc & Gia đình", "q": "Thói quen chi tiêu và tiết kiệm của bạn hình thành từ đâu?", "id": 102}, {"c": "Tiền bạc & Gia đình", "q": "Bạn thoải mái chia sẻ chuyện thu nhập, nợ nần hay kế hoạch tài chính với người yêu đến mức nào?", "id": 103}, {"c": "Tiền bạc & Gia đình", "q": "Bạn thường chi tiêu nhiều nhất cho khoản nào (ăn uống, du lịch, học tập, sở thích...)?", "id": 104}, {"c": "Tiền bạc & Gia đình", "q": "Quan điểm của bạn về việc quản lý tiền bạc khi yêu lâu hoặc về chung nhà là gì?", "id": 105}, {"c": "Tiền bạc & Gia đình", "q": "Gia đình ảnh hưởng đến con người và cách yêu của bạn như thế nào?", "id": 106}, {"c": "Tiền bạc & Gia đình", "q": "Bạn nghĩ mối quan hệ giữa người yêu và gia đình hai bên nên giữ khoảng cách hay gắn kết ra sao?", "id": 107}, {"c": "Tiền bạc & Gia đình", "q": "Có áp lực nào từ gia đình mà bạn đang phải gánh chịu không?", "id": 108}, {"c": "Tiền bạc & Gia đình", "q": "Bạn bè thân thiết có ý nghĩa thế nào đối với bạn?", "id": 109}, {"c": "Tiền bạc & Gia đình", "q": "Bạn nhìn nhận thế nào về ranh giới với bạn bè (đặc biệt là bạn khác giới) khi đã có người yêu?", "id": 110}, {"c": "Tiền bạc & Gia đình", "q": "Khi bạn bè và người yêu có quan điểm khác nhau, bạn thường cân bằng thế nào?", "id": 111}, {"c": "Tiền bạc & Gia đình", "q": "Bạn có dễ mở lòng với người lạ hay cần nhiều thời gian để tin tưởng?", "id": 112}, {"c": "Tiền bạc & Gia đình", "q": "Người nào ngoài gia đình có ảnh hưởng lớn đến suy nghĩ của bạn?", "id": 113}, {"c": "Tiền bạc & Gia đình", "q": "Bạn nghĩ sao về việc giúp đỡ tài chính cho người thân hoặc bạn bè khi họ khó khăn?", "id": 114}, {"c": "Tiền bạc & Gia đình", "q": "Điều gì ở gia đình khiến bạn cảm thấy ấm áp nhất?", "id": 115}, {"c": "Tiền bạc & Gia đình", "q": "Bạn có sợ làm bố mẹ thất vọng về lựa chọn của mình không?", "id": 116}, {"c": "Tiền bạc & Gia đình", "q": "Khi gặp chuyện không vui với bạn bè hay đồng nghiệp, bạn thường muốn mình lắng nghe hay cho lời khuyên?", "id": 117}, {"c": "Tiền bạc & Gia đình", "q": "Bạn đánh giá cao điều gì nhất ở một tình bạn bền vững?", "id": 118}, {"c": "Tiền bạc & Gia đình", "q": "Có mối quan hệ cũ nào từng khiến bạn rút ra bài học sâu sắc không?", "id": 119}, {"c": "Tiền bạc & Gia đình", "q": "Bạn cảm thấy thế nào khi người yêu thân thiết với gia đình mình?", "id": 120}, {"c": "Tiền bạc & Gia đình", "q": "Khi có bất đồng liên quan đến gia đình hai bên, ta nên xử lý thế nào để giữ hòa khí?", "id": 121}, {"c": "Tiền bạc & Gia đình", "q": "Bạn có thích tụ tập đông người hay chỉ thích những buổi gặp gỡ nhỏ thân quen?", "id": 122}, {"c": "Tiền bạc & Gia đình", "q": "Điều gì khiến bạn cảm thấy được tôn trọng trong các mối quan hệ xã hội?", "id": 123}, {"c": "Tiền bạc & Gia đình", "q": "Bạn có từng giữ mối quan hệ nào chỉ vì thói quen hoặc sự nể nang không?", "id": 124}, {"c": "Tiền bạc & Gia đình", "q": "Theo bạn, đâu là ranh giới lành mạnh giữa việc quan tâm và can thiệp vào đời sống của nhau?", "id": 125}, {"c": "Giả tưởng & Triết lý", "q": "Nếu ngày mai mọi thứ đều biến mất và chỉ giữ lại được 3 thứ, bạn sẽ giữ gì?", "id": 126}, {"c": "Giả tưởng & Triết lý", "q": "Nếu biết trước một năm nữa cuộc đời mình sẽ thay đổi lớn, bạn sẽ làm gì hôm nay?", "id": 127}, {"c": "Giả tưởng & Triết lý", "q": "Bạn nghĩ con người thay đổi nhiều nhất là do thời gian, biến cố hay do tự nhận thức?", "id": 128}, {"c": "Giả tưởng & Triết lý", "q": "Có điều gì bạn tin là đúng nhưng nhiều người xung quanh lại nghĩ khác?", "id": 129}, {"c": "Giả tưởng & Triết lý", "q": "Nếu được trò chuyện với phiên bản của mình 10 năm trước, bạn sẽ nói gì?", "id": 130}, {"c": "Giả tưởng & Triết lý", "q": "Nếu được trò chuyện với phiên bản của mình 10 năm sau, bạn muốn hỏi điều gì?", "id": 131}, {"c": "Giả tưởng & Triết lý", "q": "Bạn nghĩ sự khác biệt giữa 'thích', 'yêu' và 'thương' nằm ở đâu?", "id": 132}, {"c": "Giả tưởng & Triết lý", "q": "Có khoảnh khắc nào bạn cảm thấy thời gian như trôi chậm lại không?", "id": 133}, {"c": "Giả tưởng & Triết lý", "q": "Bạn sợ sự cô đơn hay sợ bị lãng quên hơn?", "id": 134}, {"c": "Giả tưởng & Triết lý", "q": "Nếu có một siêu năng lực nhưng chỉ dùng được cho đời sống thường ngày, bạn chọn gì?", "id": 135}, {"c": "Giả tưởng & Triết lý", "q": "Điều gì ở thế giới này khiến bạn tò mò nhất?", "id": 136}, {"c": "Giả tưởng & Triết lý", "q": "Bạn có tin vào duyên số không, hay tin vào sự lựa chọn và vun đắp?", "id": 137}, {"c": "Giả tưởng & Triết lý", "q": "Khi đứng trước hai lựa chọn đều tốt, bạn thường quyết định theo lý trí hay trực giác?", "id": 138}, {"c": "Giả tưởng & Triết lý", "q": "Bạn nghĩ điều gì là khó tha thứ nhất trong cuộc sống?", "id": 139}, {"c": "Giả tưởng & Triết lý", "q": "Có lúc nào bạn thấy mình đang chạy theo những mục tiêu không thật sự cần thiết không?", "id": 140}, {"c": "Giả tưởng & Triết lý", "q": "Nếu phải chọn một mùa trong năm để miêu tả tính cách của bạn, đó là mùa nào?", "id": 141}, {"c": "Giả tưởng & Triết lý", "q": "Cuốn sách, bộ phim hay bài hát nào đã chạm đến cảm xúc của bạn sâu nhất?", "id": 142}, {"c": "Giả tưởng & Triết lý", "q": "Bạn định nghĩa 'sự trưởng thành' bằng dấu hiệu nào rõ nhất?", "id": 143}, {"c": "Giả tưởng & Triết lý", "q": "Có điều gì bạn từng ghét khi còn nhỏ nhưng giờ lại thấy thích không?", "id": 144}, {"c": "Giả tưởng & Triết lý", "q": "Bạn nghĩ hạnh phúc là một điểm đến hay là cách ta cảm nhận từng ngày?", "id": 145}, {"c": "Giả tưởng & Triết lý", "q": "Nếu được sống một ngày không ai phán xét, bạn sẽ làm gì?", "id": 146}, {"c": "Giả tưởng & Triết lý", "q": "Điều gì làm bạn cảm thấy mình sống thật với bản thân nhất?", "id": 147}, {"c": "Giả tưởng & Triết lý", "q": "Bạn nghĩ hai người yêu nhau có nhất thiết phải giống nhau về sở thích không?", "id": 148}, {"c": "Giả tưởng & Triết lý", "q": "Nếu có thể gửi một thông điệp đến mọi cặp đôi đang yêu, bạn sẽ nói gì?", "id": 149}, {"c": "Giả tưởng & Triết lý", "q": "Có câu hỏi nào bạn muốn hỏi mình nhưng chưa kịp hỏi không?", "id": 150}, {"c": "Thân mật & Gần gũi", "q": "Điều gì tạo nên sự hấp dẫn và gắn kết thể chất lẫn cảm xúc giữa hai người theo bạn?", "id": 151}, {"c": "Thân mật & Gần gũi", "q": "Bạn thích sự gần gũi thân mật diễn ra trong bầu không khí thế nào?", "id": 152}, {"c": "Thân mật & Gần gũi", "q": "Có cử chỉ chạm nhẹ nào của mình khiến bạn thấy rung động nhất không?", "id": 153}, {"c": "Thân mật & Gần gũi", "q": "Bạn cảm thấy thoải mái nhất khi chia sẻ mong muốn cá nhân với mình trong hoàn cảnh nào?", "id": 154}, {"c": "Thân mật & Gần gũi", "q": "Điều gì giúp bạn dễ thả lỏng và cảm thấy an toàn khi ở gần mình?", "id": 155}, {"c": "Thân mật & Gần gũi", "q": "Bạn nghĩ sự thân mật về cảm xúc quan trọng thế nào đối với sự gắn kết lâu dài?", "id": 156}, {"c": "Thân mật & Gần gũi", "q": "Khi tâm trạng không tốt, sự gần gũi có giúp bạn thấy khá hơn không?", "id": 157}, {"c": "Thân mật & Gần gũi", "q": "Bạn thích những buổi tối lãng mạn, ấm áp hay những khoảnh khắc đùa giỡn thoải mái hơn?", "id": 158}, {"c": "Thân mật & Gần gũi", "q": "Có điều gì bạn muốn hai đứa mình thử cùng nhau để làm mới cảm xúc không?", "id": 159}, {"c": "Thân mật & Gần gũi", "q": "Bạn đánh giá thế nào về việc thẳng thắn nói ra điều mình thích và chưa thích trong sự gần gũi?", "id": 160}, {"c": "Thân mật & Gần gũi", "q": "Khoảnh khắc nào gần đây khiến bạn thấy xao xuyến vì mình nhất?", "id": 161}, {"c": "Thân mật & Gần gũi", "q": "Bạn thích được ôm, nắm tay hay tựa vào nhau khi xem phim hoặc nghe nhạc hơn?", "id": 162}, {"c": "Thân mật & Gần gũi", "q": "Điều gì khiến bạn cảm thấy được khao khát và trân trọng?", "id": 163}, {"c": "Thân mật & Gần gũi", "q": "Khi khoảng cách địa lý hoặc bận rộn xen vào, bạn giữ kết nối thế nào?", "id": 164}, {"c": "Thân mật & Gần gũi", "q": "Bạn có nghĩ sự tôn trọng lẫn nhau là nền tảng của mọi sự gần gũi không?", "id": 165}, {"c": "Thân mật & Gần gũi", "q": "Điều gì giúp hai người giữ được sự mới mẻ sau khi đã quá quen thuộc?", "id": 166}, {"c": "Thân mật & Gần gũi", "q": "Khi có người mệt mỏi, người kia nên chủ động gần gũi hay kiên nhẫn chờ đợi?", "id": 167}, {"c": "Thân mật & Gần gũi", "q": "Bạn cảm thấy thế nào về những lời khen ngợi trực tiếp dành cho cơ thể và phong thái của nhau?", "id": 168}, {"c": "Thân mật & Gần gũi", "q": "Có điều gì nhỏ nhặt trong sinh hoạt hằng ngày khiến bạn thấy quyến rũ ở mình không?", "id": 169}, {"c": "Thân mật & Gần gũi", "q": "Làm sao để cả hai luôn cảm thấy tự nguyện và thoải mái trong mọi khoảnh khắc gần gũi?", "id": 170}, {"c": "Thân mật & Gần gũi", "q": "Bạn thích những cuộc trò chuyện thì thầm trước khi ngủ hay sự im lặng bình yên?", "id": 171}, {"c": "Thân mật & Gần gũi", "q": "Điều gì khiến bạn thấy gắn kết nhất sau một chuyến đi xa cùng nhau?", "id": 172}, {"c": "Thân mật & Gần gũi", "q": "Bạn có ngại bày tỏ sự yếu đuối trước mặt mình không?", "id": 173}, {"c": "Thân mật & Gần gũi", "q": "Khi cảm xúc hai bên lệch nhịp, bạn muốn xử lý thế nào?", "id": 174}, {"c": "Thân mật & Gần gũi", "q": "Điều gì bạn mong mình luôn giữ vững trong cách đối xử với bạn?", "id": 175}, {"c": "Nhẹ nhàng & Hài hước", "q": "Lần đầu gặp mình, ấn tượng đầu tiên của bạn là gì?", "id": 176}, {"c": "Nhẹ nhàng & Hài hước", "q": "Có khoảnh khắc nào của mình khiến bạn bật cười dù đang rất nghiêm túc không?", "id": 177}, {"c": "Nhẹ nhàng & Hài hước", "q": "Nếu hai đứa mình là nhân vật trong một bộ phim, đó sẽ là thể loại gì?", "id": 178}, {"c": "Nhẹ nhàng & Hài hước", "q": "Món ăn nào bạn có thể ăn hoài không chán và muốn ăn cùng mình?", "id": 179}, {"c": "Nhẹ nhàng & Hài hước", "q": "Thói quen buồn cười nhất của bạn khi ở nhà một mình là gì?", "id": 180}, {"c": "Nhẹ nhàng & Hài hước", "q": "Nếu đổi chỗ cho nhau trong một ngày, bạn nghĩ mình sẽ làm gì đầu tiên?", "id": 181}, {"c": "Nhẹ nhàng & Hài hước", "q": "Bài hát nào khiến bạn nhớ ngay tới mình khi nghe vang lên?", "id": 182}, {"c": "Nhẹ nhàng & Hài hước", "q": "Bạn thích mình làm nũng hay làm chỗ dựa cho bạn hơn?", "id": 183}, {"c": "Nhẹ nhàng & Hài hước", "q": "Điều ngốc nghếch nhất hai đứa mình từng làm cùng nhau là gì?", "id": 184}, {"c": "Nhẹ nhàng & Hài hước", "q": "Nếu có một buổi chiều rảnh rỗi hoàn toàn, bạn muốn làm gì?", "id": 185}, {"c": "Nhẹ nhàng & Hài hước", "q": "Bạn nghĩ mình hay quên điều gì nhất?", "id": 186}, {"c": "Nhẹ nhàng & Hài hước", "q": "Điểm hài hước nào ở mình mà bạn thấy dễ thương nhất?", "id": 187}, {"c": "Nhẹ nhàng & Hài hước", "q": "Nếu chọn một biệt danh mới cho mình, bạn sẽ gọi là gì?", "id": 188}, {"c": "Nhẹ nhàng & Hài hước", "q": "Bạn thích uống cà phê, trà, trà sữa hay nước lọc lúc trò chuyện?", "id": 189}, {"c": "Nhẹ nhàng & Hài hước", "q": "Chuyến đi ngắn ngày nào khiến bạn thấy 'đã' nhất?", "id": 190}, {"c": "Nhẹ nhàng & Hài hước", "q": "Có câu nói cửa miệng nào của mình mà bạn đã bị 'lây' không?", "id": 191}, {"c": "Nhẹ nhàng & Hài hước", "q": "Nếu phải tặng mình một món quà không tốn tiền, bạn sẽ tặng gì?", "id": 192}, {"c": "Nhẹ nhàng & Hài hước", "q": "Khoảnh khắc nào trong tuần này khiến bạn vui nhất?", "id": 193}, {"c": "Nhẹ nhàng & Hài hước", "q": "Bạn thích buổi sáng sớm hay đêm muộn để tâm sự hơn?", "id": 194}, {"c": "Nhẹ nhàng & Hài hước", "q": "Nếu hai đứa mở một quán nhỏ cùng nhau, bạn muốn bán gì?", "id": 195}, {"c": "Nhẹ nhàng & Hài hước", "q": "Điều gì ở mình khiến bạn thấy 'đúng gu' nhất?", "id": 196}, {"c": "Nhẹ nhàng & Hài hước", "q": "Bạn có hay nghĩ vu vơ trước khi ngủ không, thường nghĩ về gì?", "id": 197}, {"c": "Nhẹ nhàng & Hài hước", "q": "Nếu có một cuộc thi hiểu nhau giữa hai đứa, bạn tự tin được bao nhiêu điểm?", "id": 198}, {"c": "Nhẹ nhàng & Hài hước", "q": "Hôm nay có điều gì làm bạn thấy nhẹ lòng không?", "id": 199}, {"c": "Nhẹ nhàng & Hài hước", "q": "Sau buổi trò chuyện hôm nay, điều gì bạn muốn nhớ nhất về chúng ta?", "id": 200}];
+
+  const CATEGORY_ICONS = {
+    "Tất cả": "🌈",
+    "Nội tâm & Quá khứ": "🌙",
+    "Cách yêu & Cảm xúc": "💕",
+    "Mâu thuẫn & Ranh giới": "🩹",
+    "Tương lai & Cuộc sống": "🏡",
+    "Tiền bạc & Gia đình": "☕",
+    "Giả tưởng & Triết lý": "✨",
+    "Thân mật & Gần gũi": "🔥",
+    "Nhẹ nhàng & Hài hước": "🧸"
+  };
+
+  let selectedCategory = "Tất cả";
+  let currentQuestion = null;
+  let seenIds = new Set();
+  let historyStack = [];
+  let favorites = JSON.parse(localStorage.getItem("deeptalk_favs") || "[]");
+
+  const categoryBar = document.getElementById("categoryBar");
+  const questionCard = document.getElementById("questionCard");
+  const cardCategory = document.getElementById("cardCategory");
+  const cardNumber = document.getElementById("cardNumber");
+  const questionText = document.getElementById("questionText");
+  const seenCounter = document.getElementById("seenCounter");
+  const randomBtn = document.getElementById("randomBtn");
+  const prevBtn = document.getElementById("prevBtn");
+  const favBtn = document.getElementById("favBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const noRepeatToggle = document.getElementById("noRepeatToggle");
+  const resetBtn = document.getElementById("resetBtn");
+  const toggleFavPanelBtn = document.getElementById("toggleFavPanelBtn");
+  const favPanel = document.getElementById("favPanel");
+  const closeFavBtn = document.getElementById("closeFavBtn");
+  const favList = document.getElementById("favList");
+  const favCount = document.getElementById("favCount");
+  const toast = document.getElementById("toast");
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2000);
+  }
+
+  function spawnHearts(x, y) {
+    const emojis = ["💖", "✨", "🌸", "💕", "🫶"];
+    for (let i = 0; i < 5; i++) {
+      const el = document.createElement("div");
+      el.className = "heart-particle";
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (x + (Math.random() * 60 - 30)) + "px";
+      el.style.top = (y + (Math.random() * 20 - 10)) + "px";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+  }
+
+  function renderCategories() {
+    const cats = ["Tất cả", ...new Set(QUESTIONS.map(item => item.c))];
+    categoryBar.innerHTML = "";
+    cats.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.className = "cat-btn" + (cat === selectedCategory ? " active" : "");
+      btn.textContent = `${CATEGORY_ICONS[cat] || "💌"} ${cat}`;
+      btn.onclick = () => {
+        selectedCategory = cat;
+        renderCategories();
+        pickRandomQuestion();
+      };
+      categoryBar.appendChild(btn);
+    });
+  }
+
+  function getFilteredPool() {
+    if (selectedCategory === "Tất cả") return QUESTIONS;
+    return QUESTIONS.filter(item => item.c === selectedCategory);
+  }
+
+  function updateSeenCounter() {
+    const pool = getFilteredPool();
+    const seenInPool = pool.filter(item => seenIds.has(item.id)).length;
+    seenCounter.textContent = `Đã khám phá: ${seenInPool} / ${pool.length} câu`;
+  }
+
+  function updateFavUI() {
+    favCount.textContent = favorites.length;
+    if (currentQuestion && favorites.includes(currentQuestion.id)) {
+      favBtn.classList.add("fav-active");
+      favBtn.textContent = "❤️ Đã lưu";
+    } else {
+      favBtn.classList.remove("fav-active");
+      favBtn.textContent = "🤍 Lưu";
+    }
+    renderFavList();
+  }
+
+  function renderFavList() {
+    favList.innerHTML = "";
+    if (favorites.length === 0) {
+      favList.innerHTML = '<li style="color:#7e657a;font-size:0.86rem;text-align:center;padding:10px;">Chưa có câu hỏi nào được lưu.</li>';
+      return;
+    }
+    favorites.forEach(id => {
+      const item = QUESTIONS.find(q => q.id === id);
+      if (!item) return;
+      const li = document.createElement("li");
+      li.className = "fav-item";
+      li.innerHTML = `
+        <span style="cursor:pointer;flex:1;" onclick="jumpToQuestion(${item.id})">
+          <strong>#${String(item.id).padStart(3, '0')}</strong> [${item.c}]: ${item.q}
+        </span>
+        <button class="fav-remove" onclick="removeFavorite(${item.id})" title="Xóa">✕</button>
+      `;
+      favList.appendChild(li);
+    });
+  }
+
+  window.jumpToQuestion = function(id) {
+    const found = QUESTIONS.find(q => q.id === id);
+    if (found) {
+      if (currentQuestion) historyStack.push(currentQuestion);
+      displayQuestion(found);
+    }
+  };
+
+  window.removeFavorite = function(id) {
+    favorites = favorites.filter(f => f !== id);
+    localStorage.setItem("deeptalk_favs", JSON.stringify(favorites));
+    updateFavUI();
+  };
+
+  function displayQuestion(qObj) {
+    currentQuestion = qObj;
+    seenIds.add(qObj.id);
+
+    questionCard.classList.add("pop");
+    setTimeout(() => {
+      const icon = CATEGORY_ICONS[qObj.c] || "💌";
+      cardCategory.textContent = `${icon} ${qObj.c}`;
+      cardNumber.textContent = `#${String(qObj.id).padStart(3, "0")} / 200`;
+      questionText.textContent = qObj.q;
+      updateSeenCounter();
+      updateFavUI();
+      questionCard.classList.remove("pop");
+    }, 160);
+  }
+
+  function pickRandomQuestion(e) {
+    const pool = getFilteredPool();
+    let candidates = pool;
+
+    if (noRepeatToggle.checked) {
+      const unseen = pool.filter(item => !seenIds.has(item.id));
+      if (unseen.length === 0) {
+        showToast("🎉 Đã hết câu mới trong chủ đề này! Tự động làm mới vòng mới.");
+        pool.forEach(item => seenIds.delete(item.id));
+        candidates = pool;
+      } else {
+        candidates = unseen;
+      }
+    } else if (currentQuestion && pool.length > 1) {
+      candidates = pool.filter(item => item.id !== currentQuestion.id);
+    }
+
+    const nextQ = candidates[Math.floor(Math.random() * candidates.length)];
+    if (currentQuestion) {
+      historyStack.push(currentQuestion);
+    }
+    displayQuestion(nextQ);
+
+    if (e && e.clientX) {
+      spawnHearts(e.clientX, e.clientY);
+    }
+  }
+
+  randomBtn.addEventListener("click", pickRandomQuestion);
+
+  prevBtn.addEventListener("click", () => {
+    if (historyStack.length === 0) {
+      showToast("Chưa có câu hỏi trước đó!");
+      return;
+    }
+    const prevQ = historyStack.pop();
+    displayQuestion(prevQ);
+  });
+
+  favBtn.addEventListener("click", () => {
+    if (!currentQuestion) return;
+    if (favorites.includes(currentQuestion.id)) {
+      favorites = favorites.filter(id => id !== currentQuestion.id);
+      showToast("Đã bỏ lưu câu hỏi");
+    } else {
+      favorites.push(currentQuestion.id);
+      showToast("💖 Đã lưu vào danh sách yêu thích!");
+    }
+    localStorage.setItem("deeptalk_favs", JSON.stringify(favorites));
+    updateFavUI();
+  });
+
+  copyBtn.addEventListener("click", () => {
+    if (!currentQuestion) return;
+    navigator.clipboard.writeText(currentQuestion.q).then(() => {
+      showToast("📋 Đã sao chép câu hỏi để gửi cho người yêu!");
+    }).catch(() => {
+      showToast("Không thể tự động copy, bạn hãy bôi đen nhé!");
+    });
+  });
+
+  resetBtn.addEventListener("click", () => {
+    seenIds.clear();
+    historyStack = [];
+    updateSeenCounter();
+    showToast("🔄 Đã làm mới toàn bộ 200 câu hỏi!");
+  });
+
+  toggleFavPanelBtn.addEventListener("click", () => {
+    favPanel.classList.toggle("open");
+  });
+
+  closeFavBtn.addEventListener("click", () => {
+    favPanel.classList.remove("open");
+  });
+
+  // Spacebar shortcut to draw next card
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && document.activeElement.tagName !== "BUTTON") {
+      e.preventDefault();
+      pickRandomQuestion();
+    }
+  });
+
+  // Init
+  renderCategories();
+  updateFavUI();
+  pickRandomQuestion();
+</script>
+</body>
+</html>
